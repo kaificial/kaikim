@@ -185,6 +185,7 @@ export default function ProjectsPage() {
                                                         resetTime={project.resetTime ?? 0}
                                                         startTime={project.startTime ?? 0}
                                                         endTime={project.endTime}
+                                                        objectPosition={project.videoPosition}
                                                         autoLoop
                                                     />
                                                 ) : project.image ? (

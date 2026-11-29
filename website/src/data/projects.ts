@@ -6,6 +6,8 @@ export interface Project {
     status: 'Live' | 'Building' | 'Archived';
     url: string;
     video?: string;
+    /** CSS object-position for the preview reel crop, e.g. '50% 0%' keeps the top edge. */
+    videoPosition?: string;
     image?: string;
     solidColor?: string;
     icon?: string;
@@ -19,6 +21,16 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+    {
+        id: 'notch',
+        title: 'Notch',
+        description: 'The Mac Dynamic Island rebuilt for Windows in C#, tracking live Claude session and weekly limits, with a dithered breakdown of where your tokens went.',
+        tags: ['C#', '.NET', 'WPF', 'Windows'],
+        status: 'Building',
+        url: '',
+        video: '/notch.mp4',
+        videoPosition: '50% 0%',
+    },
     {
         id: 'equinox',
         title: 'Equinox',

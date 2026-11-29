@@ -12,6 +12,8 @@ interface ProjectVideoProps {
     resetTime?: number;
     startTime?: number;
     endTime?: number;
+    /** CSS object-position for the cover crop (default: centered). */
+    objectPosition?: string;
     iconColor?: 'white' | 'black' | 'glass';
     /** Loop the reel automatically whenever it is on screen. */
     autoLoop?: boolean;
@@ -26,6 +28,7 @@ export const ProjectVideo = ({
     resetTime = 0,
     startTime = 0,
     endTime,
+    objectPosition,
     iconColor = 'glass',
     autoLoop = false,
     showProgress = false,
@@ -111,6 +114,7 @@ export const ProjectVideo = ({
                 playsInline
                 preload="metadata"
                 className="w-full h-full object-cover pointer-events-none"
+                style={objectPosition ? { objectPosition } : undefined}
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 onTimeUpdate={(e) => {

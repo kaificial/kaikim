@@ -55,6 +55,7 @@ export const ProjectCard = ({ project, index }: { project: Project; index: numbe
                         resetTime={project.resetTime ?? 0}
                         startTime={project.startTime ?? 0}
                         endTime={project.endTime}
+                        objectPosition={project.videoPosition}
                         autoLoop
                         showProgress
                     />
