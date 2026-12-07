@@ -22,6 +22,16 @@ export interface Project {
 
 export const projects: Project[] = [
     {
+        id: 'sixillion',
+        title: 'Sixillion',
+        description: 'The Krillion for Toronto.',
+        tags: ['Cloudflare', 'CI/CD', 'JavaScript', 'Python'],
+        status: 'Live',
+        url: 'sixillion',
+        demo: 'https://sixillion.com/',
+        video: '/assets/sixillion.mp4',
+    },
+    {
         id: 'notch',
         title: 'Notch',
         description: 'The Mac Dynamic Island rebuilt for Windows in C#, tracking live Claude session and weekly limits, with a dithered breakdown of where your tokens went.',
