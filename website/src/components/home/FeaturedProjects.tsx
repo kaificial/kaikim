@@ -29,7 +29,7 @@ export const FeaturedProjects = () => {
         {/* 2 columns on desktop, 1 on mobile */}
         <div className="projects-grid">
             {projects
-                .filter(p => p.id !== 'portfolio')
+                .filter(p => p.id !== 'portfolio' && !p.hideFromHome)
                 .map((project, i) => (
                     // cards follow the heading in, one after another
                     <motion.div

@@ -10,6 +10,7 @@ import { Spine } from "./Spine";
 import { spineFont } from "./fonts";
 import { shelfSounds } from "./sounds";
 import { sfx } from "../../lib/sfx";
+import { cssVar } from "../../styles/palette";
 import { Disc } from "./Disc";
 import { BackCover } from "./BackCover";
 import { FormatLogo, logoFor } from "./FormatLogo";
@@ -27,8 +28,6 @@ const PLASTIC: Record<CaseFormat, string> = {
     vhs: '#161616',
     boxset: '#1b1b1b',
 };
-const PAPER_GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
-
 const formatWatched = (iso: string) =>
     new Date(`${iso}T00:00:00`).toLocaleDateString('en-CA', { day: 'numeric', month: 'short', year: 'numeric' });
 const formatRating = (r: number) => (Number.isInteger(r) ? `${r}` : r.toFixed(1));
@@ -74,10 +73,6 @@ const centreOffset = (rect: DOMRect | null, stage?: HTMLElement | null) => {
         ? { x: rect.left + rect.width / 2 - (left + w / 2), y: rect.top + rect.height / 2 - (top + h / 2) }
         : { x: 0, y: h / 2 };
 };
-
-const STAMP_INK = '#c4471f';
-// speckled alpha so the stamp looks like ink pressed unevenly into paper
-const INK_MASK = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='i'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.2 0 0 0 2.5'/></filter><rect width='100%' height='100%' filter='url(%23i)'/></svg>")`;
 
 const Cassette = ({ width, title }: { width: number; title: string }) => {
     // a vhs tape is 187 × 103 mm
@@ -138,97 +133,47 @@ const CoverArt = ({ entry, format, width }: { entry: MediaEntry; format: CaseFor
     );
 };
 
+/** the inside cover, set like the home page: bold title, muted text, hairlines, plain links */
 const LinerNotes = ({ entry, format, titleId }: { entry: MediaEntry; format: CaseFormat; titleId: string }) => {
-    const ink = '#1c1c1c';
-    const muted = '#6b6b66';
-    const accent = '#2563eb';
     const logo = logoFor(format);
     const meta = [entry.kind === 'tv' ? 'Series' : 'Film', entry.year, entry.seasons && `${entry.seasons} seasons`].filter(Boolean).join(' · ');
+    const link: React.CSSProperties = { color: cssVar.link, textDecoration: 'none' };
     return (
         <div style={{
             position: 'absolute',
             inset: 0,
-            background: `${PAPER_GRAIN}, #f7f6f2`,
-            color: ink,
-            padding: '1.9em 1.8em 1.6em',
+            background: cssVar.surface,
+            color: cssVar.textMuted,
+            padding: '2.2em 2em 1.8em',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.85em',
+            gap: '1.2em',
             boxSizing: 'border-box',
-            boxShadow: 'inset -0.4em 0 0.8em -0.5em rgba(0,0,0,0.18)',
         }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1em', paddingBottom: '0.7em', borderBottom: `1px solid rgba(0,0,0,0.12)` }}>
-                <span style={{ fontSize: '0.85em', letterSpacing: '0.14em', textTransform: 'uppercase', color: muted }}>{meta}</span>
-                {logo ? <FormatLogo kind={logo} height="1.5em" color={ink} label /> : <span className={spineFont.className} style={{ fontWeight: 800, letterSpacing: '0.12em', fontSize: '0.95em' }}>{FORMAT_LABEL[format]}</span>}
-            </div>
-            <h2 id={titleId} className={spineFont.className} style={{ fontSize: '3em', fontWeight: 800, lineHeight: 0.95, textTransform: 'uppercase', margin: 0, textWrap: 'balance' }}>
-                {entry.title}
-            </h2>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6em' }} aria-label={`Rated ${formatRating(entry.rating)} out of 5`} role="img">
-                <div style={{ display: 'flex', gap: '0.25em' }}>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                        <span key={n} style={{
-                            width: '0.75em', height: '0.75em', borderRadius: '0.15em',
-                            background: n <= entry.rating ? accent : n - 0.5 === entry.rating
-                                ? `linear-gradient(90deg, ${accent} 50%, rgba(0,0,0,0.12) 50%)` : 'rgba(0,0,0,0.12)',
-                        }} />
-                    ))}
+            <div>
+                <h2 id={titleId} style={{ fontSize: '2.2em', fontWeight: 700, lineHeight: 1.15, margin: 0, color: cssVar.textStrong, textWrap: 'balance' }}>
+                    {entry.title}
+                </h2>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1em', marginTop: '0.5em', fontSize: '1.1em', fontVariantNumeric: 'tabular-nums' }}>
+                    <span>{meta}</span>
+                    <span aria-label={`Rated ${formatRating(entry.rating)} out of 5`}>{formatRating(entry.rating)} / 5</span>
                 </div>
-                <span style={{ fontSize: '1.05em', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{formatRating(entry.rating)} / 5</span>
             </div>
-            {entry.verdict && <p style={{ margin: 0, fontSize: '1.15em', fontWeight: 600, lineHeight: 1.4 }}>{entry.verdict}</p>}
-            <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', fontSize: '1.08em', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
-                {entry.review ?? <span style={{ color: muted }}>No liner notes yet.</span>}
+            <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', borderTop: `1px solid ${cssVar.hairline}`, paddingTop: '1.2em', fontSize: '1.1em', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
+                {entry.verdict && <p style={{ margin: '0 0 0.8em', fontWeight: 600, color: cssVar.textStrong }}>{entry.verdict}</p>}
+                {entry.review ?? 'No review yet'}
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.4em 1.1em', paddingTop: '0.9em', borderTop: '1px solid rgba(0,0,0,0.12)', fontSize: '0.92em', color: muted }}>
-                {entry.watched && !entry.letterboxdUrl && <span>Watched {formatWatched(entry.watched)}</span>}
-                {!!entry.rewatches && <span>{entry.rewatches + 1} watches</span>}
-                {entry.imdbUrl && <a href={entry.imdbUrl} target="_blank" rel="noopener noreferrer" style={{ color: muted, fontWeight: 600 }}>IMDb ↗</a>}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1em', paddingTop: '1.1em', borderTop: `1px solid ${cssVar.hairline}` }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4em 1.1em', fontSize: '1em' }}>
+                    {entry.letterboxdUrl && <a href={entry.letterboxdUrl} target="_blank" rel="noopener noreferrer" style={link}>Letterboxd ↗</a>}
+                    {entry.imdbUrl && <a href={entry.imdbUrl} target="_blank" rel="noopener noreferrer" style={link}>IMDb ↗</a>}
+                    {entry.watched && <span>Watched {formatWatched(entry.watched)}</span>}
+                    {!!entry.rewatches && <span>{entry.rewatches + 1} watches</span>}
+                </div>
+                {logo
+                    ? <FormatLogo kind={logo} height="1.6em" color={cssVar.textStrong} label />
+                    : <span style={{ fontWeight: 700, fontSize: '0.95em', color: cssVar.textStrong }}>{FORMAT_LABEL[format]}</span>}
             </div>
-            {entry.letterboxdUrl && (
-                <motion.a
-                    href={entry.letterboxdUrl}
-                    data-sfx="stamp"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${entry.title} on Letterboxd (opens in a new tab)`}
-                    className={spineFont.className}
-                    initial={false}
-                    whileHover={{ rotate: -3, scale: 1.05 }}
-                    whileFocus={{ rotate: -3, scale: 1.05 }}
-                    whileTap={{ scale: 0.93 }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 2 * Math.sqrt(500) }}
-                    style={{
-                        rotate: -6,
-                        position: 'absolute',
-                        right: '1.4em',
-                        bottom: '3.6em',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        padding: '0.35em 0.7em 0.3em',
-                        border: `0.2em solid ${STAMP_INK}`,
-                        borderRadius: '0.3em',
-                        color: STAMP_INK,
-                        textDecoration: 'none',
-                        lineHeight: 1,
-                        textTransform: 'uppercase',
-                        mixBlendMode: 'multiply',
-                        WebkitMaskImage: INK_MASK,
-                        maskImage: INK_MASK,
-                    }}
-                >
-                    <span style={{ fontSize: '0.8em', fontWeight: 600, letterSpacing: '0.18em' }}>Logged on</span>
-                    <span style={{ fontSize: '1.55em', fontWeight: 800, letterSpacing: '0.04em' }}>Letterboxd</span>
-                    {entry.watched && (
-                        <span style={{ fontSize: '0.8em', fontWeight: 600, letterSpacing: '0.12em', fontVariantNumeric: 'tabular-nums' }}>
-                            {entry.watched.replaceAll('-', '.')}
-                        </span>
-                    )}
-                </motion.a>
-            )}
-            {/* the inside cover gets its own clear sleeve over the notes */}
-            <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(245deg, rgba(255,255,255,0.35) 0%, transparent 30%, transparent 80%, rgba(0,0,0,0.04) 100%)' }} />
         </div>
     );
 };
@@ -236,42 +181,23 @@ const LinerNotes = ({ entry, format, titleId }: { entry: MediaEntry; format: Cas
 const Tray = ({ entry, format, width, height }: { entry: MediaEntry; format: CaseFormat; width: number; height: number }) => {
     const discs = format === 'boxset' ? Math.min(Math.max(entry.seasons ?? 1, 1), 4) : 1;
     const logo = logoFor(format);
-    const discSize = Math.min(width * 0.86, height * 0.62);
-    const plastic = PLASTIC[format];
+    const discSize = Math.min(width * 0.82, height * 0.6);
     return (
         <div style={{
             position: 'absolute',
             inset: 0,
-            // matte moulded plastic: one soft falloff from the top, nothing else
-            background: `linear-gradient(rgba(255,255,255,0.045), rgba(0,0,0,0.18)), ${plastic}`,
+            // flat plastic, just the disc and the format mark
+            background: PLASTIC[format],
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             transformStyle: 'preserve-3d',
         }}>
-            {/* the raised rim around the edge of the tray */}
-            <div aria-hidden style={{ position: 'absolute', inset: '0.4em', borderRadius: '0.35em', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 0.15em 0.3em rgba(0,0,0,0.35)' }} />
-            {/* booklet clips on the hinge side */}
-            {format !== 'vhs' && [0.16, 0.84].map((y) => (
-                <div key={y} aria-hidden style={{ position: 'absolute', left: '0.4em', top: `calc(${y * 100}% - 0.8em)`, width: '0.45em', height: '1.6em', borderRadius: '0 0.25em 0.25em 0', background: `linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)), ${plastic}`, boxShadow: '0.08em 0 0.15em rgba(0,0,0,0.5)' }} />
-            ))}
-            {format !== 'vhs' && discs === 1 && (
-                <>
-                    {/* the round well the disc sits in, and the two finger notches either side of it */}
-                    <div aria-hidden style={{ position: 'absolute', left: '50%', top: '50%', width: discSize * 1.04, height: discSize * 1.04, marginLeft: -discSize * 0.52, marginTop: -discSize * 0.52, borderRadius: '50%', boxShadow: 'inset 0 0.2em 0.5em rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.04)' }} />
-                    {[-1, 1].map((side) => (
-                        <div key={side} aria-hidden style={{ position: 'absolute', left: `calc(50% + ${side * discSize * 0.5}px - 1.3em)`, top: 'calc(50% - 1.3em)', width: '2.6em', height: '2.6em', borderRadius: '50%', background: 'rgba(0,0,0,0.35)', boxShadow: 'inset 0 0.2em 0.4em rgba(0,0,0,0.6)' }} />
-                    ))}
-                </>
+            {logo && (
+                <div style={{ position: 'absolute', bottom: '1.8em', left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
+                    <FormatLogo kind={logo} height="1.6em" color="rgba(255,255,255,0.45)" />
+                </div>
             )}
-            {/* moulded format mark, pressed into the plastic */}
-            <div aria-hidden style={{ position: 'absolute', bottom: '0.9em', left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
-                {logo ? (
-                    <FormatLogo kind={logo} height="1.4em" color="rgba(255,255,255,0.08)" style={{ filter: 'drop-shadow(0 1px 0 rgba(0,0,0,0.7))' }} />
-                ) : (
-                    <span className={spineFont.className} style={{ fontSize: '0.8em', fontWeight: 800, letterSpacing: '0.3em', color: 'rgba(255,255,255,0.09)', textShadow: '0 1px 0 rgba(0,0,0,0.6)' }}>VIDEO CASSETTE</span>
-                )}
-            </div>
             {format === 'vhs' ? (
                 <Cassette width={width * 0.84} title={entry.title} />
             ) : discs === 1 ? (
@@ -279,15 +205,14 @@ const Tray = ({ entry, format, width, height }: { entry: MediaEntry; format: Cas
             ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, auto)', gap: width * 0.04, transformStyle: 'preserve-3d' }}>
                     {Array.from({ length: discs }, (_, i) => (
-                        <div key={i} style={{ position: 'relative', borderRadius: '50%', boxShadow: 'inset 0 0.15em 0.4em rgba(0,0,0,0.55)', transformStyle: 'preserve-3d' }}>
-                            <Disc
-                                entry={entry}
-                                format={format}
-                                size={width * 0.42}
-                                discNumber={i + 1}
-                                label={i === discs - 1 && (entry.seasons ?? 0) > discs ? `S${i + 1}–${entry.seasons}` : `S${i + 1}`}
-                            />
-                        </div>
+                        <Disc
+                            key={i}
+                            entry={entry}
+                            format={format}
+                            size={width * 0.42}
+                            discNumber={i + 1}
+                            label={i === discs - 1 && (entry.seasons ?? 0) > discs ? `S${i + 1}–${entry.seasons}` : `S${i + 1}`}
+                        />
                     ))}
                 </div>
             )}

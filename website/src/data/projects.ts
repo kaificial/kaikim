@@ -18,6 +18,8 @@ export interface Project {
     startTime?: number;
     endTime?: number;
     resetTime?: number;
+    /** Listed on /projects but left off the home page. */
+    hideFromHome?: boolean;
 }
 
 export const projects: Project[] = [
@@ -30,6 +32,7 @@ export const projects: Project[] = [
         url: 'sixillion',
         demo: 'https://sixillion.com/',
         video: '/assets/sixillion.mp4',
+        hideFromHome: true,
     },
     {
         id: 'notch',
@@ -40,15 +43,7 @@ export const projects: Project[] = [
         url: '',
         video: '/notch.mp4',
         videoPosition: '50% 0%',
-    },
-    {
-        id: 'equinox',
-        title: 'Equinox',
-        description: 'Equinox is a full-stack tool for detecting and reducing bias in resume datasets.',
-        tags: ['Python', 'Next.js', 'TypeScript', 'Three.js', 'LLMs', 'Machine Learning'],
-        status: 'Building',
-        url: '',
-        video: '/assets/equinox.mp4',
+        hideFromHome: true,
     },
     {
         id: 'marrow',
@@ -64,7 +59,7 @@ export const projects: Project[] = [
         title: 'Clairo',
         description: 'AI-powered assistant to help you understand medical terminology, records, and reports with clarity.',
         tags: ['Next.js', 'TypeScript', 'WebLLM', 'Gemini', 'Transformers.js', 'IndexedDB', 'Framer Motion'],
-        status: 'Building',
+        status: 'Live',
         url: '',
         video: '/assets/clairo.mp4',
         github: 'https://github.com/kaificial/clairo',
