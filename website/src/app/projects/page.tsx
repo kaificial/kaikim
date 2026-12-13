@@ -12,6 +12,7 @@ import { ProjectVideo } from '../../components/ProjectVideo';
 import { NavButton } from '../../components/NavButton';
 import { PRESS } from '../../styles/motion';
 import { blurIn, revealSequence } from '../../components/home/TextReveal';
+import { ExpandableCard, useProjectExpand } from '../../components/ProjectModal';
 
 const ProjectTitle = ({ project, isDark }: { project: any, isDark: boolean }) => (
     <h3 style={{
@@ -28,6 +29,7 @@ export default function ProjectsPage() {
     const { isDark } = useTheme();
     const { playClick } = useUISound();
     const [searchQuery, setSearchQuery] = useState('');
+    const expand = useProjectExpand();
     // reveal order: title, intro, search, cards, back button
     const flow = revealSequence(0);
     const CARD_STEP = 0.08; // seconds between cards
@@ -161,6 +163,7 @@ export default function ProjectsPage() {
                                     {...(settled && { transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } })}
                                     className="h-full"
                                 >
+                                    <ExpandableCard project={project} onOpen={expand.open}>
                                     <SpotlightCard isDark={isDark} noPadding={true}>
                                         <div style={{
                                             display: 'flex',
@@ -186,7 +189,9 @@ export default function ProjectsPage() {
                                                         startTime={project.startTime ?? 0}
                                                         endTime={project.endTime}
                                                         objectPosition={project.videoPosition}
+                                                        cropBottom={project.videoCropBottom}
                                                         autoLoop
+                                                        clickToPause={false}
                                                     />
                                                 ) : project.image ? (
                                                     <Image
@@ -345,6 +350,7 @@ export default function ProjectsPage() {
                                             </div>
                                         </div>
                                     </SpotlightCard>
+                                    </ExpandableCard>
                                 </motion.div>
                             ))}
                         </AnimatePresence>
@@ -405,6 +411,7 @@ export default function ProjectsPage() {
                     </motion.div>
                 </section>
 
+                {expand.modal}
                 <Webring />
                 <div className="footer-spacer compact" />
             </div>
