@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import HeroPhotoStack from '../HeroPhotoStack';
 import { useTheme } from '../ThemeContext';
-import { rt, revealSequence } from './TextReveal';
+import { durationScale, rt, revealSequence, useRevealPace } from './TextReveal';
 import { LiveAge } from './LiveAge';
 import { LocationPill } from './LocationPill';
 import { POP, mouseOnly } from '../../styles/motion';
@@ -102,6 +102,9 @@ export const Hero = () => {
     }, []);
     // about text reveals after the name
     const para = revealSequence(13);
+    // fades for the name, school and photo, sped up with the rest of the waterfall
+    const pace = useRevealPace();
+    const fade = (delay: number, duration: number) => ({ delay: delay * pace, duration: duration * durationScale(pace), ease: EASE });
 
     return (
         <section className="hero-section" style={{ position: 'relative', zIndex: 10 }}>
@@ -114,7 +117,7 @@ export const Hero = () => {
                             className="hero-title font-bold text-gray-900 dark:text-white tracking-tight leading-none text-left"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            transition={{ delay: 0.2, duration: 1.6, ease: EASE }}
+                            transition={fade(0.2, 1.6)}
                             style={{ marginBottom: '4px', marginTop: 0 }}
                         >
                             {rt('Kai Kim', 0, 'text-reveal-hero')}
@@ -123,7 +126,7 @@ export const Hero = () => {
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            transition={{ delay: 1.2, duration: 1.4, ease: EASE }}
+                            transition={fade(1.2, 1.4)}
                             style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}
                         >
                             <span className="text-gray-900 dark:text-gray-100 m-0" style={{ fontSize: '1.1rem' }}>
@@ -138,7 +141,7 @@ export const Hero = () => {
                         style={{ position: 'relative', flexShrink: 0 }}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ delay: 0.8, duration: 1.4, ease: EASE }}
+                        transition={fade(0.8, 1.4)}
                     >
                         <HeroPhotoStack isDark={isDark} />
                     </motion.div>

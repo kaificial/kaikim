@@ -8,6 +8,8 @@ export interface Project {
     video?: string;
     /** CSS object-position for the preview reel crop, e.g. '50% 0%' keeps the top edge. */
     videoPosition?: string;
+    /** Percent of the reel's height to hide at the bottom, for recordings with a stray edge row. */
+    videoCropBottom?: number;
     image?: string;
     solidColor?: string;
     icon?: string;
@@ -53,6 +55,7 @@ export const projects: Project[] = [
         status: 'Building',
         url: '',
         video: '/assets/marrow.mp4',
+        hideFromHome: true,
     },
     {
         id: 'clairo',
@@ -61,7 +64,9 @@ export const projects: Project[] = [
         tags: ['Next.js', 'TypeScript', 'WebLLM', 'Gemini', 'Transformers.js', 'IndexedDB', 'Framer Motion'],
         status: 'Live',
         url: '',
-        video: '/assets/clairo.mp4',
+        video: '/assets/clairo-v2.mp4',
+        // the recording ends in two dark pixel rows (of 914) that read as a black line
+        videoCropBottom: 0.5,
         github: 'https://github.com/kaificial/clairo',
         demo: 'https://clairo.vercel.app',
         longDescription: `

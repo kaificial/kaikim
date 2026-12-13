@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { BELOW_HERO, blurIn, revealDelay, rt, SectionHeading } from './TextReveal';
+import { BELOW_HERO, blurIn, revealDelay, rt, SectionHeading, useRevealPace } from './TextReveal';
 import { JOBS, type Job } from './jobs';
 import { mouseOnly } from '../../styles/motion';
 import { sfx } from '../../lib/sfx';
@@ -96,6 +96,7 @@ const Row = ({ job, active, dimmed, onHover }: {
 /** list of jobs */
 export const Experience = () => {
     const [hovered, setHovered] = useState<string | null>(null);
+    const pace = useRevealPace();
 
     const onHover = (id: string | null, x?: number) => {
         // tick sound when moving to a new row
@@ -108,7 +109,7 @@ export const Experience = () => {
             <SectionHeading marginBottom="8px">{rt('Experience', HEADING)}</SectionHeading>
             <ul className={`${m.mono} ${m.list}`} onPointerLeave={() => setHovered(null)}>
                 {JOBS.map((job, i) => (
-                    <motion.li key={job.id} {...blurIn(revealDelay(HEADING + 0.5) + i * ROW_STAGGER)}>
+                    <motion.li key={job.id} {...blurIn(revealDelay(HEADING + 0.5) + i * ROW_STAGGER, pace)}>
                         <Row job={job} active={hovered === job.id} dimmed={hovered !== null && hovered !== job.id} onHover={onHover} />
                     </motion.li>
                 ))}

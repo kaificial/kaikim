@@ -4,8 +4,9 @@ import { motion } from 'framer-motion';
 import { NavButton } from '../NavButton';
 import { projects } from '../../data/projects';
 import { cssVar, usePalette } from '../../styles/palette';
-import { BELOW_HERO, blurIn, revealDelay, rt, SectionHeading } from './TextReveal';
+import { BELOW_HERO, blurIn, revealDelay, rt, SectionHeading, useRevealPace } from './TextReveal';
 import { ProjectCard } from './ProjectCard';
+import { ExpandableCard, useProjectExpand } from '../ProjectModal';
 
 // reveals after the hero (see BELOW_HERO)
 const HEADING = BELOW_HERO + 8;
@@ -13,6 +14,8 @@ const CARD_STAGGER = 0.12; // seconds between cards
 
 export const FeaturedProjects = () => {
     const c = usePalette();
+    const expand = useProjectExpand();
+    const pace = useRevealPace();
     return (
     <section style={{ marginTop: '48px' }}>
         <div style={{
@@ -35,12 +38,15 @@ export const FeaturedProjects = () => {
                     <motion.div
                         key={project.id}
                         className="h-full"
-                        {...blurIn(revealDelay(HEADING + 0.5) + i * CARD_STAGGER)}
+                        {...blurIn(revealDelay(HEADING + 0.5) + i * CARD_STAGGER, pace)}
                     >
-                        <ProjectCard project={project} index={i} />
+                        <ExpandableCard project={project} onOpen={expand.open}>
+                            <ProjectCard project={project} index={i} />
+                        </ExpandableCard>
                     </motion.div>
                 ))}
         </div>
+        {expand.modal}
 
         <div style={{ marginTop: '16px', textAlign: 'left' }}>
             <NavButton
