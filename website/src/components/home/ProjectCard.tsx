@@ -64,7 +64,7 @@ export const ProjectCard = ({ project, index }: { project: Project; index: numbe
                         src={project.image}
                         alt={`${project.title} preview`}
                         fill
-                        sizes="(max-width: 768px) 100vw, 360px"
+                        sizes="(max-width: 768px) 100vw, 700px"
                         style={{ objectFit: 'cover' }}
                     />
                 ) : (

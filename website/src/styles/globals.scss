@@ -755,6 +755,11 @@ pre {
     @media (min-width: 768px) {
         grid-template-columns: 1fr 1fr;
     }
+
+    // home page: one full-width card per row, stacked
+    &.projects-grid--stacked {
+        grid-template-columns: 1fr;
+    }
 }
 
 

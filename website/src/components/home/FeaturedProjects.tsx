@@ -26,8 +26,8 @@ export const FeaturedProjects = () => {
             <SectionHeading marginBottom={0}>{rt('Projects', HEADING)}</SectionHeading>
         </div>
 
-        {/* 2 columns on desktop, 1 on mobile */}
-        <div className="projects-grid">
+        {/* stacked, each card the full width of the page */}
+        <div className="projects-grid projects-grid--stacked">
             {projects
                 .filter(p => p.id !== 'portfolio' && !p.hideFromHome)
                 .map((project, i) => (
