@@ -56,8 +56,10 @@ export const ProjectCard = ({ project, index }: { project: Project; index: numbe
                         startTime={project.startTime ?? 0}
                         endTime={project.endTime}
                         objectPosition={project.videoPosition}
+                        cropBottom={project.videoCropBottom}
                         autoLoop
                         showProgress
+                        clickToPause={false}
                     />
                 ) : project.image ? (
                     <Image
