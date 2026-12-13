@@ -1,7 +1,7 @@
 
 import type { Metadata } from "next";
 
-import { Inter, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
 import "../styles/globals.scss";
 import "katex/dist/katex.min.css";
 import Header from "../components/Header";
@@ -16,22 +16,32 @@ import CustomCursor from "../components/CustomCursor";
 import { SfxBoot } from "../lib/sfx/react";
 import { MotionProvider } from "../components/MotionProvider";
 
-const inter = Inter({
-    subsets: ["latin"],
+// fonts are self-hosted from ./fonts (latin subset, variable weight, OFL licences alongside).
+// next/font/google fetches from Google at build time, and Turbopack sometimes fails to parse
+// what Google returns (vercel/next.js#99114), which broke deploys
+const inter = localFont({
+    src: "./fonts/inter-latin-var.woff2",
     variable: "--font-inter",
-    weight: ["300", "400", "500", "600", "700"],
+    weight: "100 900",
+    display: "swap",
+    adjustFontFallback: "Arial",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-    subsets: ["latin"],
+const jetbrainsMono = localFont({
+    src: "./fonts/jetbrains-mono-latin-var.woff2",
     variable: "--font-mono",
-    weight: ["400", "500", "600"],
+    weight: "100 800",
+    display: "swap",
+    // no monospace metric fallback is available; the css stacks fall back to system monos
+    adjustFontFallback: false,
 });
 
-const sourceSerif = Source_Serif_4({
-    subsets: ["latin"],
+const sourceSerif = localFont({
+    src: "./fonts/source-serif-4-latin-var.woff2",
     variable: "--font-serif",
-    weight: ["400", "600", "700"],
+    weight: "200 900",
+    display: "swap",
+    adjustFontFallback: "Times New Roman",
 });
 
 // site metadata for SEO and social sharing
