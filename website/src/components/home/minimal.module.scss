@@ -49,25 +49,6 @@
     text-decoration: none;
     transition: opacity 0.25s var(--ease-out);
 
-    // content above the highlight
-    > :not(.highlight) {
-        position: relative;
-        z-index: 1;
-    }
-}
-
-.highlight {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--c-surface);
-    box-shadow: inset 0 0 0 1px var(--c-hairline), 0 1px 2px rgba(0, 0, 0, 0.04);
-    z-index: 0;
-}
-
-:global(html.dark) .highlight {
-    background: var(--c-tag-bg);
-    box-shadow: inset 0 0 0 1px var(--c-hairline);
 }
 
 .role {
@@ -85,11 +66,4 @@
     color: var(--m-label);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-}
-
-.arrow {
-    display: inline-block;
-    overflow: hidden;
-    text-align: right;
-    color: var(--m-fg);
 }
