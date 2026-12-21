@@ -77,11 +77,17 @@ export const blurIn = (delay: number, pace = 1) => ({
     transition: { delay: delay * pace, duration: 0.9 * durationScale(pace), ease: [0.22, 1, 0.36, 1] as const },
 });
 
+/** words animate by the dozen, so they use a smaller (much cheaper) blur radius than blocks */
+const wordIn = (delay: number, pace = 1) => ({
+    ...blurIn(delay, pace),
+    initial: { opacity: 0, filter: 'blur(3px)', y: 6 },
+});
+
 /** one animated word */
 const Word = ({ children, delay, className }: { children: string; delay: number; className?: string }) => (
     <motion.span
         className={`text-reveal text-reveal-word ${className || ''}`.trim()}
-        {...blurIn(delay, useRevealPace())}
+        {...wordIn(delay, useRevealPace())}
         style={{ display: 'inline-block' }}
     >
         {children}

@@ -205,9 +205,7 @@ const ModalContent = ({ project, trigger, onClose }: Expanded & { onClose: () =>
                 style={{
                     position: 'absolute',
                     inset: 0,
-                    backgroundColor: isDark ? 'rgba(8, 8, 8, 0.6)' : 'rgba(250, 250, 250, 0.55)',
-                    backdropFilter: 'blur(14px)',
-                    WebkitBackdropFilter: 'blur(14px)'
+                    backgroundColor: isDark ? 'rgba(8, 8, 8, 0.86)' : 'rgba(250, 250, 250, 0.88)'
                 }}
             />
 
@@ -295,9 +293,7 @@ const ModalContent = ({ project, trigger, onClose }: Expanded & { onClose: () =>
                             alignItems: 'center',
                             justifyContent: 'center',
                             border: '1px solid rgba(255, 255, 255, 0.18)',
-                            backgroundColor: 'rgba(0, 0, 0, 0.45)',
-                            backdropFilter: 'blur(10px)',
-                            WebkitBackdropFilter: 'blur(10px)',
+                            backgroundColor: 'rgba(0, 0, 0, 0.6)',
                             color: '#ffffff',
                             cursor: 'pointer'
                         }}
