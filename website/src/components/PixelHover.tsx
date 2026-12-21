@@ -25,6 +25,7 @@ export const PixelHover = ({ children, className = '' }: { children: ReactNode; 
         let cell = 4, cols = 0, rows = 0, w = 0, h = 0;
         let order = new Float32Array(0); // random threshold per cell
         let progress = 0, target = 0, last = 0, raf = 0;
+        let color = '#1c1917';
 
         const layout = () => {
             const dpr = window.devicePixelRatio || 1;
@@ -42,8 +43,7 @@ export const PixelHover = ({ children, className = '' }: { children: ReactNode; 
 
         const draw = () => {
             ctx.clearRect(0, 0, w, h);
-            // read the colour each draw so it follows theme changes
-            ctx.fillStyle = getComputedStyle(wrap).getPropertyValue('--c-text-strong').trim() || '#1c1917';
+            ctx.fillStyle = color;
             if (progress >= 1) {
                 // finished: one solid block so there are no seams between cells
                 ctx.fillRect(0, 0, w, h);
@@ -72,6 +72,8 @@ export const PixelHover = ({ children, className = '' }: { children: ReactNode; 
 
         const go = (to: number) => {
             target = to;
+            // read once per run (not per frame) so it still follows theme changes
+            color = getComputedStyle(wrap).getPropertyValue('--c-text-strong').trim() || '#1c1917';
             if (reduce.matches) { progress = to; draw(); return; }
             if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
         };

@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@formkit/auto-animate": "^0.9.0",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.36.1",
     "@vercel/kv": "^3.0.0",

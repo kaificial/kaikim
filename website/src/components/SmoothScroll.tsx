@@ -11,6 +11,9 @@ export const getLenis = () => instance;
 // smooth scrolling for mouse and trackpad. phones keep normal scrolling
 export default function SmoothScroll() {
     useEffect(() => {
+        // touch devices and reduced motion keep native scrolling: cheaper and feels right
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const lenis = new Lenis({
             lerp: 0.085,
             wheelMultiplier: 0.95,

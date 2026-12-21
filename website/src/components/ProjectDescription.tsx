@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
 import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css"; // only needed where markdown math renders, not site-wide
 import rehypeRaw from "rehype-raw";
 import { useTheme } from "./ThemeContext";
 import { useUISound } from "../hooks/use-ui-sound";
