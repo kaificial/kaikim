@@ -22,9 +22,11 @@ export default function CustomCursor() {
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!canHover || reduceMotion) return;
 
-        const root = rootRef.current;
-        const plane = planeRef.current;
-        if (!root || !plane) return;
+        const rootEl = rootRef.current;
+        const planeEl = planeRef.current;
+        if (!rootEl || !planeEl) return;
+        const root: HTMLDivElement = rootEl;
+        const plane: HTMLDivElement = planeEl;
 
         document.body.classList.add("custom-cursor-active");
 
@@ -44,6 +46,12 @@ export default function CustomCursor() {
         let stateScale = 1; // eases toward hover/press scale
         let lastTarget: EventTarget | null = null;
         let raf = 0;
+        let idle = 0; // consecutive frames with nothing changing
+        // restart the loop after it went to sleep
+        const wake = () => {
+            idle = 0;
+            if (!raf) { lastTime = performance.now(); raf = requestAnimationFrame(tick); }
+        };
 
         const show = () => {
             if (!visible) {
@@ -80,6 +88,7 @@ export default function CustomCursor() {
         const onMove = (e: PointerEvent) => {
             target.x = e.clientX;
             target.y = e.clientY;
+            wake();
             if (!visible) {
                 pos.x = target.x;
                 pos.y = target.y;
@@ -97,11 +106,13 @@ export default function CustomCursor() {
         const onDown = (e: PointerEvent) => {
             if (e.button !== 0) return;
             pressed = true;
+            wake();
             root.classList.add("paper-cursor-down");
         };
 
         const onUp = () => {
             pressed = false;
+            wake();
             root.classList.remove("paper-cursor-down");
         };
 
@@ -113,7 +124,7 @@ export default function CustomCursor() {
         window.addEventListener("blur", onUp);
         document.addEventListener("mouseleave", onLeaveWindow);
 
-        const tick = (now: number) => {
+        function tick(now: number) {
             const dt = Math.min((now - lastTime) / 1000, 0.05) || 0.016;
             lastTime = now;
 
@@ -154,7 +165,10 @@ export default function CustomCursor() {
             root.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
             plane.style.transform = `rotate(${(heading * 180) / Math.PI}deg) scale(${scale}) scaleY(${bank})`;
 
-            raf = requestAnimationFrame(tick);
+            // sleep once everything has settled; the next pointer event wakes it
+            const settled = moveX === 0 && moveY === 0 && speed < 0.01 && Math.abs(roll) < 0.05 && Math.abs(stateScale - stateTarget) < 0.001;
+            idle = settled ? idle + 1 : 0;
+            raf = idle > 20 ? 0 : requestAnimationFrame(tick);
         };
 
         raf = requestAnimationFrame(tick);
