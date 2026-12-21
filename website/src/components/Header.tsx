@@ -12,7 +12,11 @@ import { useUISound } from "../hooks/use-ui-sound";
 import { sfx } from "../lib/sfx";
 import { EASE_OUT, HOVER_PILL, mouseOnly, PRESS, TOOLTIP } from '../styles/motion';
 import { useIslandActivity } from '../lib/island';
-import { CommandPalettePanel, isPaletteShortcut, OPEN_PALETTE_EVENT, paletteSize } from './CommandPalette';
+import dynamic from 'next/dynamic';
+import { isPaletteShortcut, OPEN_PALETTE_EVENT, paletteSize } from './paletteShared';
+
+// the palette (and the project data it searches) only loads the first time it opens
+const CommandPalettePanel = dynamic(() => import('./CommandPalette').then((mod) => mod.CommandPalettePanel), { ssr: false });
 import { timeAgo, useLastCommitActivity } from '../hooks/use-last-commit';
 
 // 7 × 6 pixel heart. "#" = outline, "o" = fill (only once liked), "*" = highlight
@@ -818,7 +822,7 @@ export default function Header() {
             <motion.div
                 className="header-container"
                 // same blur-in as the hero text and sections. filter is cleared at the end
-                // because any filter here would stop the nav pill's backdrop blur rendering
+                // so the header doesn't keep a filter (and its own compositing layer) after the reveal
                 initial={{ opacity: 0, filter: 'blur(8px)', y: 6 }}
                 animate={{ opacity: 1, filter: 'blur(0px)', y: 0, transitionEnd: { filter: 'none' } }}
                 transition={{ delay: 1.1, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -843,10 +847,34 @@ export default function Header() {
                             </svg>
                         )}
                     </button>
+
+                    {/* phones: the links come out right beside the button, tops aligned */}
+                    <AnimatePresence>
+                        {isMobileMenuOpen && (
+                            <motion.div
+                                className="mobile-nav"
+                                initial={{ opacity: 0, x: -8, scale: 0.96 }}
+                                animate={{ opacity: 1, x: 0, scale: 1 }}
+                                exit={{ opacity: 0, x: -8, scale: 0.96 }}
+                                transition={{ duration: 0.18, ease: EASE_OUT }}
+                            >
+                                {navLinks.map((link) => (
+                                    <Link
+                                        key={link.href}
+                                        href={link.href}
+                                        className={`nav-link ${pathname === link.href ? "active" : ""}`}
+                                        onClick={() => { playClick(); setIsMobileMenuOpen(false); }}
+                                    >
+                                        {link.label}
+                                    </Link>
+                                ))}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
 
                 <nav className="nav-pill-container" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div className={`header-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                    <div className="header-nav">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.href}
