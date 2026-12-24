@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { media as manualMedia, type MediaEntry } from "../data/media";
+import { media as manualMedia, ratingOverrides, type MediaEntry } from "../data/media";
 
 export const LETTERBOXD_USER = "kaikim";
 export const LETTERBOXD_PROFILE = `https://letterboxd.com/${LETTERBOXD_USER}/`;
@@ -65,7 +65,7 @@ const parseFeed = (xml: string): MediaEntry[] => {
             title: decodeEntities(title),
             year: Number(tag(item, 'letterboxd:filmYear')) || 0,
             poster,
-            rating,
+            rating: ratingOverrides[slug] ?? rating,
             tags: [],
             review,
             watched: tag(item, 'letterboxd:watchedDate'),
@@ -91,7 +91,7 @@ export const fetchLetterboxd = async (): Promise<MediaEntry[]> => {
 const matchKey = (m: Pick<MediaEntry, 'title' | 'year'>) =>
     `${m.title.toLowerCase().replace(/[^a-z0-9]/g, '')}-${m.year}`;
 
-/** hand-kept entries merged with letterboxd. letterboxd wins on rating, review and watch date */
+/** hand-kept entries merged with letterboxd. letterboxd wins on rating (unless overridden), review and watch date */
 export const getMediaEntries = cache(async (): Promise<MediaEntry[]> => {
     const fromLetterboxd = await fetchLetterboxd();
     const byKey = new Map(fromLetterboxd.map((m) => [matchKey(m), m]));

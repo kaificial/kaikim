@@ -94,7 +94,7 @@ const Book = ({ entry, index, turned, isDark }: { entry: MediaEntry; index: numb
                     <motion.div aria-hidden style={{ position: 'absolute', inset: 0, background: '#000', opacity: coverShade }} />
                 </div>
 
-                {/* pages on top */}
+                {/* top edge, plain white */}
                 <div aria-hidden style={{
                     position: 'absolute',
                     left: 0,
@@ -103,8 +103,7 @@ const Book = ({ entry, index, turned, isDark }: { entry: MediaEntry; index: numb
                     height: cover,
                     transformOrigin: '50% 0',
                     transform: 'rotateX(-90deg)',
-                    background: `linear-gradient(90deg, ${bg} 0 3px, transparent 3px calc(100% - 3px), ${bg} calc(100% - 3px)), repeating-linear-gradient(90deg, #f3eee2 0 1px, #e3dccb 1px 2px)`,
-                    boxShadow: `inset 0 3px 0 ${bg}`,
+                    background: '#fff',
                 }} />
 
                 {/* spine */}
@@ -248,10 +247,16 @@ const ShelfRow = ({ label, items, isDark, pulledId, entranceDelay, registerSpine
 
     return (
         <div style={{ marginBottom: '36px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '14px', fontFamily: mono, fontSize: '0.68rem', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
+            {/* fades in with the first book of its row */}
+            <motion.div
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, filter: 'blur(8px)' }}
+                animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ delay: reduceMotion ? 0 : entranceDelay(0), duration: 0.45, ease: EASE }}
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '14px', fontFamily: mono, fontSize: '0.68rem', letterSpacing: '0.14em', textTransform: 'uppercase' }}
+            >
                 <span style={{ color: textStrong, fontWeight: 600 }}>{label}</span>
-                <span style={{ color: textMuted, fontVariantNumeric: 'tabular-nums' }}>{items.length} {items.length === 1 ? 'title' : 'titles'}</span>
-            </div>
+                <span style={{ color: textMuted, fontVariantNumeric: 'tabular-nums' }}>{items.length} {items.length === 1 ? 'item' : 'items'}</span>
+            </motion.div>
 
             <div
                 ref={scrollRef}

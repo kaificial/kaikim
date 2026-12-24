@@ -31,6 +31,11 @@ export interface MediaEntry {
     spineColor?: string;
 }
 
+/** ratings that beat the letterboxd one, by letterboxd film slug. delete a line to follow letterboxd again */
+export const ratingOverrides: Record<string, number> = {
+    'avengers-doomsday': 3,
+};
+
 export const media: MediaEntry[] = [
     { id: 'drive', kind: 'movie', title: 'Drive', year: 2011, poster: '/music/Drive.jpg', rating: 3.5, imdbUrl: 'https://www.imdb.com/title/tt0780504/', tags: ['Thriller', 'Crime'] },
     { id: 'interstellar', kind: 'movie', title: 'Interstellar', year: 2014, poster: '/music/Interstellar.jpg', rating: 5, imdbUrl: 'https://www.imdb.com/title/tt0816692/', tags: ['Sci-Fi', 'Drama'] },

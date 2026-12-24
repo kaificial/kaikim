@@ -133,6 +133,10 @@ const CoverArt = ({ entry, format, width }: { entry: MediaEntry; format: CaseFor
     );
 };
 
+/** liner note sizes scale with the case, but stop shrinking at a readable size on small screens */
+const NOTE_TEXT = 'min(1.1em, max(0.9em, 13px))';
+const NOTE_META = 'min(1em, max(0.8em, 12px))';
+
 /** the inside cover, set like the home page: bold title, muted text, hairlines, plain links */
 const LinerNotes = ({ entry, format, titleId }: { entry: MediaEntry; format: CaseFormat; titleId: string }) => {
     const logo = logoFor(format);
@@ -151,20 +155,20 @@ const LinerNotes = ({ entry, format, titleId }: { entry: MediaEntry; format: Cas
             boxSizing: 'border-box',
         }}>
             <div>
-                <h2 id={titleId} style={{ fontSize: '2.2em', fontWeight: 700, lineHeight: 1.15, margin: 0, color: cssVar.textStrong, textWrap: 'balance' }}>
+                <h2 id={titleId} style={{ fontSize: '1.45em', fontWeight: 700, lineHeight: 1.2, margin: 0, color: cssVar.textStrong, textWrap: 'balance' }}>
                     {entry.title}
                 </h2>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1em', marginTop: '0.5em', fontSize: '1.1em', fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1em', marginTop: '0.5em', fontSize: NOTE_META, fontVariantNumeric: 'tabular-nums' }}>
                     <span>{meta}</span>
                     <span aria-label={`Rated ${formatRating(entry.rating)} out of 5`}>{formatRating(entry.rating)} / 5</span>
                 </div>
             </div>
-            <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', borderTop: `1px solid ${cssVar.hairline}`, paddingTop: '1.2em', fontSize: '1.1em', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
+            <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', borderTop: `1px solid ${cssVar.hairline}`, paddingTop: '1.2em', fontSize: NOTE_TEXT, lineHeight: 1.6, whiteSpace: 'pre-line' }}>
                 {entry.verdict && <p style={{ margin: '0 0 0.8em', fontWeight: 600, color: cssVar.textStrong }}>{entry.verdict}</p>}
                 {entry.review ?? 'No review yet'}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1em', paddingTop: '1.1em', borderTop: `1px solid ${cssVar.hairline}` }}>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4em 1.1em', fontSize: '1em' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4em 1.1em', fontSize: NOTE_META }}>
                     {entry.letterboxdUrl && <a href={entry.letterboxdUrl} target="_blank" rel="noopener noreferrer" style={link}>Letterboxd ↗</a>}
                     {entry.imdbUrl && <a href={entry.imdbUrl} target="_blank" rel="noopener noreferrer" style={link}>IMDb ↗</a>}
                     {entry.watched && <span>Watched {formatWatched(entry.watched)}</span>}
