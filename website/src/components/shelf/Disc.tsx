@@ -3,10 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import type { CaseFormat, MediaEntry } from "../../data/media";
+import type { MediaEntry } from "../../data/media";
 import { NEUTRAL_SPINE } from "./formats";
-import { spineFont } from "./fonts";
-import { FormatLogo } from "./FormatLogo";
 import { sfx } from "../../lib/sfx";
 
 /*
@@ -61,12 +59,11 @@ export const TrayHub = ({ size }: { size: number }) => (
  * the label side is a print of the poster in the spine colour, and the data side's dye stops at the
  * rating's radius
  */
-export const Disc = ({ entry, format, size, discNumber, label }: {
+export const Disc = ({ entry, size, discNumber, label }: {
     entry: MediaEntry;
-    format: CaseFormat;
     size: number;
     discNumber: number;
-    /** overrides "DISC n" on the label, e.g. "S2" */
+    /** season printed at the foot of the label, e.g. "S2" */
     label?: string;
 }) => {
     const reduceMotion = useReducedMotion();
@@ -91,9 +88,6 @@ export const Disc = ({ entry, format, size, discNumber, label }: {
     const ink = entry.spineColor ?? NEUTRAL_SPINE;
     const rW = writtenRadius(entry.rating);
     const discName = label ?? `DISC ${discNumber}`;
-    const rating = Number.isInteger(entry.rating) ? `${entry.rating}` : entry.rating.toFixed(1);
-    const formatMark = format === 'bluray' ? 'BD' : 'DVD';
-    const mouldCode = `KK·${entry.id.toUpperCase().replace(/[^A-Z0-9]/g, '')}·${entry.year}·${discName.replace(/\s/g, '')}`;
 
     const angleAt = (e: React.PointerEvent, el: HTMLElement) => {
         const r = el.getBoundingClientRect();
@@ -223,22 +217,18 @@ export const Disc = ({ entry, format, size, discNumber, label }: {
                             />
                             <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle closest-side, transparent 52%, rgba(0,0,0,0.62) 80%, rgba(0,0,0,0.7) 100%)' }} />
                         </div>
-                        <svg viewBox="0 0 100 100" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
-                            <defs>
-                                <path id={`top-${uid}`} d="M 50 50 m -40 0 a 40 40 0 1 1 80 0" />
-                                <path id={`bottom-${uid}`} d="M 9.5 50 a 40.5 40.5 0 0 0 81 0" />
-                            </defs>
-                            <text className={spineFont.className} fill="#fff" fontSize="8.2" fontWeight={800} letterSpacing="0.6">
-                                <textPath href={`#top-${uid}`} startOffset="50%" textAnchor="middle">{entry.title.toUpperCase()}</textPath>
-                            </text>
-                            <text fill="rgba(255,255,255,0.85)" fontSize="3.6" fontWeight={600} letterSpacing="0.9" style={{ fontFamily: 'var(--font-mono), monospace' }}>
-                                <textPath href={`#bottom-${uid}`} startOffset="50%" textAnchor="middle">
-                                    {`${discName} · ${entry.year} · ${formatMark} · ${rating}/5`}
-                                </textPath>
-                            </text>
-                        </svg>
+                        {/* nothing printed over the art, except the season on box set discs */}
+                        {label && (
+                            <svg viewBox="0 0 100 100" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
+                                <defs>
+                                    <path id={`bottom-${uid}`} d="M 9.5 50 a 40.5 40.5 0 0 0 81 0" />
+                                </defs>
+                                <text fill="rgba(255,255,255,0.85)" fontSize="3.6" fontWeight={600} letterSpacing="0.9" style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                                    <textPath href={`#bottom-${uid}`} startOffset="50%" textAnchor="middle">{label}</textPath>
+                                </text>
+                            </svg>
+                        )}
                         <div style={{ ...ring(R.printEnd), boxShadow: '0 0 0 1px rgba(255,255,255,0.35)' }} />
-                        <FormatLogo kind={format === 'bluray' ? 'bluray' : 'dvd'} width="17%" color="#fff" style={{ position: 'absolute', left: '41.5%', top: '66%', filter: 'drop-shadow(0 0 0.15em rgba(0,0,0,0.6))' }} />
                     </div>
 
                     {/* ── data side: mirror, dye and the written spiral ── */}
@@ -261,15 +251,6 @@ export const Disc = ({ entry, format, size, discNumber, label }: {
                             {/* mirror band and lead-in: blank, so a bit brighter */}
                             <div style={{ ...ring(R.leadIn), boxShadow: '0 0 0 1px rgba(0,0,0,0.12)' }} />
                             <div style={{ ...ring(R.mirror), background: 'radial-gradient(circle closest-side, #e9ecef 60%, #aeb3ba)' }} />
-                            {/* the one engraved label: the mould code, running round the mirror band */}
-                            <svg viewBox="0 0 100 100" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
-                                <defs>
-                                    <path id={`code-${uid}`} d="M 50 50 m -16.2 0 a 16.2 16.2 0 1 1 32.4 0 a 16.2 16.2 0 1 1 -32.4 0" />
-                                </defs>
-                                <text fill="rgba(60,64,70,0.55)" fontSize="1.9" letterSpacing="0.35" style={{ fontFamily: 'var(--font-mono), monospace' }}>
-                                    <textPath href={`#code-${uid}`}>{mouldCode}</textPath>
-                                </text>
-                            </svg>
                         </div>
                         <div style={{ ...ring(R.clamp), background: 'rgba(225,230,236,0.22)' }} />
                         <div style={{ ...ring(R.stackRing), boxShadow: '0 0 0 1px rgba(255,255,255,0.5), 0 0 0 2px rgba(0,0,0,0.15)' }} />

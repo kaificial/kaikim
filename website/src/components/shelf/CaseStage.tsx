@@ -205,14 +205,13 @@ const Tray = ({ entry, format, width, height }: { entry: MediaEntry; format: Cas
             {format === 'vhs' ? (
                 <Cassette width={width * 0.84} title={entry.title} />
             ) : discs === 1 ? (
-                <Disc entry={entry} format={format} size={discSize} discNumber={1} />
+                <Disc entry={entry} size={discSize} discNumber={1} />
             ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, auto)', gap: width * 0.04, transformStyle: 'preserve-3d' }}>
                     {Array.from({ length: discs }, (_, i) => (
                         <Disc
                             key={i}
                             entry={entry}
-                            format={format}
                             size={width * 0.42}
                             discNumber={i + 1}
                             label={i === discs - 1 && (entry.seasons ?? 0) > discs ? `S${i + 1}–${entry.seasons}` : `S${i + 1}`}

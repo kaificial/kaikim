@@ -94,7 +94,7 @@ const Book = ({ entry, index, turned, isDark }: { entry: MediaEntry; index: numb
                     <motion.div aria-hidden style={{ position: 'absolute', inset: 0, background: '#000', opacity: coverShade }} />
                 </div>
 
-                {/* top edge, plain white */}
+                {/* top edge: solid white pages framed by the cover colour */}
                 <div aria-hidden style={{
                     position: 'absolute',
                     left: 0,
@@ -103,7 +103,8 @@ const Book = ({ entry, index, turned, isDark }: { entry: MediaEntry; index: numb
                     height: cover,
                     transformOrigin: '50% 0',
                     transform: 'rotateX(-90deg)',
-                    background: '#fff',
+                    background: `linear-gradient(90deg, ${bg} 0 3px, #fff 3px calc(100% - 3px), ${bg} calc(100% - 3px))`,
+                    boxShadow: `inset 0 3px 0 ${bg}`,
                 }} />
 
                 {/* spine */}
